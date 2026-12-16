@@ -1,0 +1,38 @@
+[
+  {
+    "id": "p001",
+    "name": "Товар 1",
+    "category": "Новинки",
+    "price": 1290,
+    "description": "Добавь описание товара в products.json.",
+    "image": "https://placehold.co/800x600/f1f2f4/222?text=DLRT+SHOP",
+    "available": true
+  },
+  {
+    "id": "p002",
+    "name": "Товар 2",
+    "category": "Новинки",
+    "price": 2490,
+    "description": "Добавь описание товара в products.json.",
+    "image": "https://placehold.co/800x600/f1f2f4/222?text=DLRT+SHOP",
+    "available": true
+  },
+  {
+    "id": "p003",
+    "name": "Товар 3",
+    "category": "Аксессуары",
+    "price": 790,
+    "description": "Добавь описание товара в products.json.",
+    "image": "https://placehold.co/800x600/f1f2f4/222?text=DLRT+SHOP",
+    "available": true
+  },
+  {
+    "id": "p004",
+    "name": "Товар 4",
+    "category": "Аксессуары",
+    "price": 1590,
+    "description": "Добавь описание товара в products.json.",
+    "image": "https://placehold.co/800x600/f1f2f4/222?text=DLRT+SHOP",
+    "available": true
+  }
+]

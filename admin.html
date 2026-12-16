@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111"><title>DLRT SHOP — Админка</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:#171717;font-family:Manrope,Arial,sans-serif}.wrap{max-width:900px;margin:auto;padding:24px 16px 60px}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.logo{font-size:21px;font-weight:800;letter-spacing:1px}.muted{color:#777;font-size:12px}.panel{background:white;border:1px solid #e8e8e8;border-radius:18px;padding:18px;margin:12px 0}.title{font-weight:800;font-size:18px;margin:0 0 15px}.field{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font:inherit;margin:5px 0 12px}.label{font-size:11px;color:#777;font-weight:700}.btn{border:0;border-radius:11px;background:#171717;color:white;padding:12px 16px;font:700 13px Manrope;cursor:pointer}.btn.secondary{background:#eee;color:#171717}.btn.danger{background:#a52a2a}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.product{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #eee}.product img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#eee}.info{flex:1;min-width:120px}.name{font-weight:800;font-size:13px}.price{font-size:12px;color:#777;margin-top:4px}.hidden{display:none}.msg{font-size:12px;margin:10px 0;color:#a52a2a}.ok{color:#167a43}.topnote{line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:600px){.grid{grid-template-columns:1fr}.product{align-items:flex-start}}
+</style></head><body><main class="wrap">
+<header class="head"><div><div class="logo">DLRT SHOP</div><div class="muted">ПАНЕЛЬ УПРАВЛЕНИЯ</div></div><button id="logout" class="btn secondary hidden">Выйти</button></header>
+<section id="login" class="panel"><h1 class="title">Вход администратора</h1><p class="muted topnote">Эта страница предназначена только владельцу магазина.</p><label class="label">Пароль администратора</label><input id="password" class="field" type="password" autocomplete="current-password" placeholder="Введи свой пароль"><button id="loginBtn" class="btn">Войти</button><div id="loginMsg" class="msg"></div></section>
+<section id="app" class="hidden">
+<div class="panel"><h2 class="title">Добавить товар</h2><input id="editId" type="hidden"><div class="grid">
+<div><label class="label">Название</label><input id="name" class="field" placeholder="Например, Футболка"></div>
+<div><label class="label">Категория</label><input id="category" class="field" placeholder="Одежда, техника..."></div>
+<div><label class="label">Цена, ₽</label><input id="price" class="field" type="number" min="0" placeholder="1990"></div>
+<div><label class="label">Ссылка на фото (HTTPS)</label><input id="image" class="field" placeholder="https://..."></div>
+</div><label class="label">Описание</label><textarea id="description" class="field" rows="3" placeholder="Описание товара"></textarea>
+<div class="row"><button id="save" class="btn">Сохранить товар</button><button id="clear" class="btn secondary">Очистить форму</button></div><div id="saveMsg" class="msg"></div></div>
+<div class="panel"><div class="row" style="justify-content:space-between"><h2 class="title" style="margin:0">Товары магазина</h2><button id="refresh" class="btn secondary">Обновить</button></div><div id="products"><p class="muted">Загрузка...</p></div></div>
+</section></main>
+<script>
+let adminPassword="";
+const $=id=>document.getElementById(id);
+async function api(url,opts={}){const r=await fetch(url,{...opts,headers:{...(opts.headers||{}),"Content-Type":"application/json","X-Admin-Password":adminPassword}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Ошибка запроса");return d}
+function showApp(){ $("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");loadProducts();}
+$("loginBtn").onclick=async()=>{adminPassword=$("password").value;try{await api("/api/admin/login",{method:"POST",body:JSON.stringify({password:adminPassword})});$("loginMsg").textContent="";showApp();}catch(e){$("loginMsg").textContent=e.message;adminPassword="";}};
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();});
+$("logout").onclick=()=>{adminPassword="";$("app").classList.add("hidden");$("login").classList.remove("hidden");$("logout").classList.add("hidden");$("password").value="";};
+function clearForm(){["editId","name","category","price","image","description"].forEach(x=>$(x).value="");$("saveMsg").textContent="";}
+$("clear").onclick=clearForm;
+$("save").onclick=async()=>{const body={id:$("editId").value||undefined,name:$("name").value.trim(),category:$("category").value.trim(),price:Number($("price").value),image:$("image").value.trim(),description:$("description").value.trim(),available:true};try{await api("/api/admin/products",{method:"POST",body:JSON.stringify(body)});$("saveMsg").textContent="Товар сохранён";$("saveMsg").className="msg ok";clearForm();loadProducts();}catch(e){$("saveMsg").textContent=e.message;$("saveMsg").className="msg";}};
+async function loadProducts(){try{const list=await api("/api/admin/products");$("products").innerHTML=list.length?list.map(p=>`<div class="product"><img src="${esc(p.image)}" onerror="this.style.opacity=.25"><div class="info"><div class="name">${esc(p.name)} ${p.available===false?"(скрыт)":""}</div><div class="price">${esc(p.category)} · ${Number(p.price).toLocaleString("ru-RU")} ₽</div></div><div class="row"><button class="btn secondary" data-edit="${esc(p.id)}">Изменить</button><button class="btn danger" data-del="${esc(p.id)}">Удалить</button></div></div>`).join(""):'<p class="muted">Товаров пока нет.</p>';
+$("products").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const p=list.find(x=>x.id===b.dataset.edit);$("editId").value=p.id;$("name").value=p.name;$("category").value=p.category;$("price").value=p.price;$("image").value=p.image;$("description").value=p.description||"";window.scrollTo({top:0,behavior:"smooth"});});
+$("products").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Удалить этот товар?"))return;try{await api("/api/admin/products/"+encodeURIComponent(b.dataset.del),{method:"DELETE"});loadProducts();}catch(e){alert(e.message);}});
+}catch(e){$("products").textContent=e.message;}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("refresh").onclick=loadProducts;
+</script></body></html>
